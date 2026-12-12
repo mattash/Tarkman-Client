@@ -8,11 +8,12 @@ is deprecated.
 
 ## SDK 58 upgrade
 
-Mobile and TV move together to Expo 58 / React 19.3 / React Native 0.88.1
-(TV uses `react-native-tvos@0.88.1-0`). Rebuild native clients before publishing
-updates: app versions are bumped because the `appVersion` runtime policy must
-not deliver these bundles to SDK 57 binaries. Both EAS projects retain their
-separate channels and the 16.4 deployment target.
+Mobile and TV use Expo 58.1.3 and React 19.3. Mobile uses React Native 0.88.2.
+TV stays on `react-native-tvos@0.88.1-0` until the matching fork ships.
+See the [TV compatibility gate](../tv/README.md#compatibility-gate).
+Rebuild both native clients before publishing updates. The `appVersion`
+runtime policy separates mobile 0.2.9 and TV 0.2.7 from earlier binaries.
+Both EAS projects retain their separate channels and the 16.4 deployment target.
 
 The exact EAS image is `macos-tahoe-26.6-xcode-27.2`, a published stable image
 matching the local Xcode 27.2 toolchain (not the SDK 58 alias's 27.1 RC image).
