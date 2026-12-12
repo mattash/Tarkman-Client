@@ -17,7 +17,7 @@ import { showsTestErrorControls, TestErrorControls } from '../observability/Test
 import { observabilityConfig } from '../observability/sentry'
 import { clearSavedService } from '../offline/savedServiceStore'
 import { MAX_LANGUAGES, usePreferences } from '../preferences/PreferencesProvider'
-import { availableInterfaceLanguages, includesDraftLanguages, INTERFACE_CATALOGS, useI18n } from '../i18n'
+import { availableInterfaceLanguages, includesDraftLanguages, INTERFACE_CATALOGS, type InterfaceLanguage, useI18n } from '../i18n'
 
 /** Reading choices only; the operator account lives on the About tab. */
 export function Settings() {
@@ -98,14 +98,14 @@ export function Settings() {
 }
 
 /** A single-choice row for the interface language; each language's name is tagged so VoiceOver reads it in that language. */
-function ChoiceRow({ label, lang, selected, onPress }: { label: string; lang?: string; selected: boolean; onPress(): void }) {
+function ChoiceRow({ label, lang, selected, onPress }: { label: string; lang?: InterfaceLanguage; selected: boolean; onPress(): void }) {
   const { colors } = useTheme()
   const [pressed, setPressed] = useState(false)
   return <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected, selected }} accessibilityLanguage={lang} onPress={onPress}
     onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
     style={{ minHeight: touchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.sm,
       borderRadius: radii.control, backgroundColor: pressed ? colors.pressedSubtle : 'transparent' }}>
-    <AppText style={{ flex: 1 }}>{label}</AppText>
+    <AppText language={lang} style={{ flex: 1 }}>{label}</AppText>
     {selected && <AppIcon name="selected" color={colors.primary} />}
   </Pressable>
 }

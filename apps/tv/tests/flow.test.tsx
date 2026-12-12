@@ -183,6 +183,20 @@ describe('session display', () => {
     spy.mockRestore()
   })
 
+  it.each(['parallel', 'single'])('swaps the languages when the first replaces the second in %s mode', async mode => {
+    seedLiturgy()
+    await renderApp()
+    await openService()
+    await remote('select')
+    if (mode === 'single') await fireEvent.press(screen.getByTestId('option-mode-single'))
+    await fireEvent.press(screen.getByTestId('option-lang1-en'))
+    if (mode === 'single') await fireEvent.press(screen.getByTestId('option-mode-parallel'))
+    expect(screen.getByTestId('option-mode-parallel').props.accessibilityState.selected).toBe(true)
+    expect(screen.getByTestId('option-lang2-translit').props.accessibilityState.selected).toBe(true)
+    expect(screen.getAllByTestId(/^display-column-/).map(column => column.props.testID))
+      .toEqual(['display-column-en', 'display-column-translit'])
+  })
+
   it('switching services never shows the previous one', async () => {
     seedLiturgy()
     server.addService({ id: 8, church: 'Holy Cross', title: 'Vespers', status: 'active' }, [{ id: 20, liturgyPartId: 200, position: 1, role: 'choir', en: 'Evening hymn.', translit: 'Yerekoyan' }])

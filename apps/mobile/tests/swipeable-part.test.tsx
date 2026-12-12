@@ -44,6 +44,19 @@ it.each(['web', 'ios', 'android'] as const)('marks only the web swipe surface fo
   expect(findSwipeable('row-touch-gesture').props['dataSet']).toEqual(platform === 'web' ? { readerSwipeSurface: '' } : undefined)
 })
 
+it('makes the web tray inert only while closed, including after a swipe back', async () => {
+  jest.replaceProperty(Platform, 'OS', 'web')
+  const view = await render(row('row-web', jest.fn(), jest.fn()))
+  const tray = () => view.getByLabelText('View details for deacon', { includeHiddenElements: true }).parent
+  const instance = findSwipeable('row-web-gesture')
+  expect(tray()?.props.inert).toBe(true)
+  instance.progress.value = reveal
+  await act(async () => { (instance.props['onSwipeableWillOpen'] as () => void)() })
+  expect(tray()?.props.inert).toBe(false)
+  await act(async () => { (instance.props['onSwipeableWillClose'] as () => void)() })
+  expect(tray()?.props.inert).toBe(true)
+})
+
 it('leaves the tray unreachable until a swipe settles it open', async () => {
   const view = await render(row('row-hidden', jest.fn(), jest.fn()))
   expect(trayReachable(view)).toBe(false)

@@ -2,6 +2,7 @@ import { Platform, Text, useWindowDimensions, type TextProps } from 'react-nativ
 import type { Language } from '@tarkman/core'
 import { useTheme } from '../design/ThemeProvider'
 import { useReadingFont } from '../design/readingFont'
+import { useI18n } from '../features/i18n'
 import { typography } from '../design/tokens'
 
 export interface AppTextProps extends TextProps {
@@ -10,8 +11,10 @@ export interface AppTextProps extends TextProps {
   tone?: 'default' | 'muted' | 'accent' | 'destructive'
 }
 const languageTags = { en: 'en', ru: 'ru', grabar: 'hy', translit: 'hy-Latn' } as const
-export function AppText({ variant = 'body', language = 'en', tone = 'default', style, ...props }: AppTextProps) {
+export function AppText({ variant = 'body', language, tone = 'default', style, ...props }: AppTextProps) {
   const { colors } = useTheme()
+  const { language: interfaceLanguage } = useI18n()
+  const tag = languageTags[language ?? interfaceLanguage]
   const type = typography[variant]
   const fontReady = useReadingFont()
   const { fontScale } = useWindowDimensions()
@@ -26,8 +29,8 @@ export function AppText({ variant = 'body', language = 'en', tone = 'default', s
   // This React Native/iOS runtime keeps old text frames when the content-size
   // category changes behind a presented sheet. Refresh only the native Text
   // leaf; parent controls, inputs, lists, scroll position and reader state stay mounted.
-  return <Text key={Platform.OS === 'ios' ? fontScale : 'native'} {...props} allowFontScaling maxFontSizeMultiplier={maxFont} accessibilityLanguage={languageTags[language]}
-    {...(Platform.OS === 'web' ? { lang: languageTags[language] } : {})}
+  return <Text key={Platform.OS === 'ios' ? fontScale : 'native'} {...props} allowFontScaling maxFontSizeMultiplier={maxFont} accessibilityLanguage={tag}
+    {...(Platform.OS === 'web' ? { lang: tag } : {})}
     accessibilityRole={props.accessibilityRole ?? (variant === 'title' || variant === 'heading' || variant === 'screenTitle' || variant === 'feature' ? 'header' : undefined)}
     style={[type, {
       color: tone === 'default' ? colors.foreground : tone === 'accent' ? colors.primary : colors[tone],

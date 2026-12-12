@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useLocales } from 'expo-localization'
 import { hasOwn } from '../shared/hasOwn'
 import { en } from './catalogs/en'
@@ -88,6 +88,13 @@ export function I18nProvider({ preference, includeDrafts = includesDraftLanguage
   const deviceLanguages = locales.map(locale => locale.languageCode)
   const language = resolveInterfaceLanguage(preference, deviceLanguages, availableInterfaceLanguages(includeDrafts))
   setActiveInterfaceLanguage(language)
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const root = document.documentElement
+    const previous = root.lang
+    root.lang = language
+    return () => { root.lang = previous }
+  }, [language])
   const value = useMemo<I18nValue>(() => ({ language, t: (key, params) => translate(language, key, params) }), [language])
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }

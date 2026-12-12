@@ -404,7 +404,7 @@ export function LiturgyText({ text, selectable = true, language = 'en', tone = '
         visibleLayout.current?.onChange?.()
       }
     })
-  } : props.onTextLayout} variant={variant} style={[variant === 'liturgy' ? readingSizes[readingSize] : undefined, style]} selectable={selectable} language={missing ? 'en' : language} tone={missing ? 'muted' : tone}>
+  } : props.onTextLayout} variant={variant} style={[variant === 'liturgy' ? readingSizes[readingSize] : undefined, style]} selectable={selectable} language={missing ? undefined : language} tone={missing ? 'muted' : tone}>
     {missing ? t('liturgyText.translationUnavailable') : styledRuns(parseMarkdown(text!), text!)}
   </AppText>{failureNotice}</>
   return passageHighlight || registerVisibleText ? <View ref={visibleNode} collapsable={false}>{body}</View> : body
