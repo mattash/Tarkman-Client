@@ -21,7 +21,11 @@ export function DisplayOptionRows({ first = false }: { first?: boolean }) {
       <Row label={t('displayOptions.lang1')}>
         {DISPLAY_LANGUAGES.map((language, index) => (
           <FocusButton key={language} testID={`option-lang1-${language}`} label={t(languageKey(language))} selected={display.lang1 === language}
-            hasTVPreferredFocus={first && index === 0} onPress={() => updateDisplay({ lang1: language })} />
+            hasTVPreferredFocus={first && index === 0} onPress={() => updateDisplay({
+              lang1: language,
+              // Swap the pair even in single mode so returning to Parallel restores two columns.
+              lang2: language === display.lang2 ? display.lang1 : display.lang2,
+            })} />
         ))}
       </Row>
       <Row label={t('displayOptions.mode')}>

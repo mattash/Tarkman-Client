@@ -2,6 +2,9 @@ import { afterEach, expect, it } from '@jest/globals'
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
 import { Text } from 'react-native'
+import { ThemeProvider } from '../design/ThemeProvider'
+import { AppText } from '../components/AppText'
+import { LiturgyText } from '../components/LiturgyText'
 import { en } from '../features/i18n/catalogs/en'
 import {
   activeInterfaceLanguage, availableInterfaceLanguages, I18nProvider, includesDraftLanguages, INTERFACE_CATALOGS, resolveInterfaceLanguage, setActiveInterfaceLanguage,
@@ -126,3 +129,20 @@ it('offers reviewed Russian in production with Russian plurals', async () => {
   expect(translate('ru', 'controlLanguages.full', { count: 1 })).toContain('1 языка')
 })
 
+
+it('tags controls and fallback messages with the interface language, preserving the reading language', async () => {
+  const content = (language: InterfaceLanguage) => <I18nProvider preference={language}><ThemeProvider>
+    <AppText>Interface</AppText>
+    <LiturgyText text="Our Father" language="en" />
+    <LiturgyText text="Հայր մեր" language="grabar" />
+    <LiturgyText text={null} language="grabar" />
+  </ThemeProvider></I18nProvider>
+  const view = await render(content('ru'))
+  expect(screen.getByText('Interface').props.accessibilityLanguage).toBe('ru')
+  expect(screen.getByText('Перевод недоступен.').props.accessibilityLanguage).toBe('ru')
+  expect(screen.getByText('Our Father').props.accessibilityLanguage).toBe('en')
+  expect(screen.getByText('Հայր մեր').props.accessibilityLanguage).toBe('hy')
+  await view.rerender(content('en'))
+  expect(screen.getByText('Interface').props.accessibilityLanguage).toBe('en')
+  expect(screen.getByText('Translation not available.').props.accessibilityLanguage).toBe('en')
+})

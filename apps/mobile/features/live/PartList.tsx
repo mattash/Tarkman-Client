@@ -8,6 +8,7 @@ import { LiturgyText, type PassageHighlight, type VisibleTextLayout } from '../.
 import { useTheme } from '../../design/ThemeProvider'
 import { readingSizes, spacing, touchTarget, type ReadingSize } from '../../design/tokens'
 import { sampleLanguages } from '../../design/samples'
+import { watchReaderScroll } from './webReaderScroll'
 import { SwipeablePart } from './SwipeablePart'
 import type { LivePart } from './contracts'
 import { useI18n } from '../i18n'
@@ -183,6 +184,13 @@ export function PartList({ parts, currentKey, following, language, selectedLangu
   }, [following, index, compact, jumpIdentity])
   // A change of columns, size or language reflows every row, so a following reader is put back on the live part.
   const layoutKey = `${visibleKey}:${readingSize}:${columnWidth}`
+  // Reset pending user input before each follow jump or reflow. Library browsing
+  // and native drag handling use their existing paths.
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web' || !following) return
+    const node = list.current?.getScrollableNode()
+    if (node) return watchReaderScroll(node, stopFollowing)
+  }, [following, target, layoutKey, stopFollowing])
   useEffect(() => {
     const languageChanged = previousLanguage.current !== language
     previousLanguage.current = language
@@ -192,7 +200,7 @@ export function PartList({ parts, currentKey, following, language, selectedLangu
   }, [target, language, following, layoutKey, jumpIdentity])
 
   return <View ref={frame} collapsable={false} testID="reading-frame" style={{ flex: 1 }} onLayout={event => { setFrameWidth(event.nativeEvent.layout.width); scheduleVisibility() }}
-    {...(Platform.OS === 'web' ? { onWheel: stopFollowing, onTouchMove: stopFollowing,
+    {...(Platform.OS === 'web' && !following ? { onWheel: stopFollowing, onTouchMove: stopFollowing,
       onKeyDown: (event: object) => { if ('key' in event && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(String(event.key))) stopFollowing() } } : {})}>
     <FlashList testID="reading-list" ref={list} data={parts} keyExtractor={p => p.key}
       // Opening straight onto the live part avoids drawing and scrolling past everything before it.
@@ -234,8 +242,9 @@ const ReadingRow = memo(function ReadingRow({ item, current, past, paused, langu
   // Position is occurrence identity, not reader-facing content; keep it out of spoken labels.
   return <SwipeablePart testID={`swipe-${item.key}`} partLabel={item.role}
     onSwipeStart={onSwipeStart} onOpen={openThis}>
-    <View testID={`reading-${item.key}`} style={{ paddingHorizontal: page + gutter, paddingVertical: spacing.lg,
-    gap: spacing.sm, backgroundColor: current ? colors.surface : colors.background, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+    <View testID={`reading-${item.key}`} {...(Platform.OS === 'web' && current ? { dataSet: { currentReading: '' } } : {})}
+      style={{ paddingHorizontal: page + gutter, paddingVertical: spacing.lg,
+        gap: spacing.sm, backgroundColor: current ? colors.surface : colors.background, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
     {current && <View accessible={false} style={{ position: 'absolute', top: 0, bottom: 0, left: gutter, width: 3, backgroundColor: colors.currentRule }} />}
     <Pressable accessibilityRole="button" accessibilityHint={t('partList.opensPartHint')}
       accessibilityLabel={current ? t('partList.currentPartLabel', { role: item.role }) : item.role} onPress={openThis}

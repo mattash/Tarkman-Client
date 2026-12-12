@@ -79,7 +79,9 @@ function PartActionsTray({ progress, maxProgress, partLabel, revealed, onPress }
     // eslint-disable-next-line react-hooks/immutability -- worklet writes back to the parent's shared value
     if (value > maxProgress.value) maxProgress.value = value
   })
-  return <View pointerEvents={revealed ? 'auto' : 'none'} accessibilityElementsHidden={!revealed}
+  // Keep the action visible during a drag, but outside web focus and accessibility
+  // traversal until it opens. Pointer events alone do not prevent Tab or Enter.
+  return <View {...(Platform.OS === 'web' ? { inert: !revealed } : {})} pointerEvents={revealed ? 'auto' : 'none'} accessibilityElementsHidden={!revealed}
     importantForAccessibility={revealed ? 'auto' : 'no-hide-descendants'}
     style={{ width: actionWidth, height: '100%', backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }}>
     <AppButton icon="details" iconOnly variant="quiet" accessibilityLabel={t('partList.viewDetails', { part: partLabel })} onPress={onPress}>{t('partList.details')}</AppButton>
