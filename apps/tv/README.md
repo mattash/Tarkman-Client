@@ -56,8 +56,8 @@ service at launch, for simulator captures without a remote.
 
 | | Version | Why |
 | --- | --- | --- |
-| Expo SDK | `~58.0.25` | Same SDK as mobile |
-| React Native | `npm:react-native-tvos@0.88.1-0` (installed as `react-native`) | SDK 58 ships RN 0.88; the TV fork tracks mobile's `0.88.1` exactly |
+| Expo SDK | `~58.1.3` | Same SDK as mobile |
+| React Native | `npm:react-native-tvos@0.88.1-0` (installed as `react-native`) | The latest stable TV fork is one patch behind mobile's `0.88.2` |
 | React | `19.3.0` | Same as mobile |
 | `@react-native-tvos/config-tv` | `0.1.6` (exact) | Prebuild plugin; `isTV: true` is set in `app.json`, and scripts also set `EXPO_TV=1` |
 | Xcode / tvOS SDK | Xcode 27.0, tvOS 27.0 SDK and simulator runtime | Verified locally, see [Evidence](#evidence) |
@@ -72,12 +72,12 @@ and the app dies at launch with *View config getter callback for component
 `RCTText` must be a function*. This happened while building this app; the override,
 the Metro guard and `check:runtime` each now reject it.
 
-`npm run check:runtime` fails if there is not exactly one `react-native` install,
-if the installed `react-native` is not the fork,
-if Expo is not SDK 58, or if the fork or React stop matching mobile. Upgrade
-both apps together: mobile's `react-native` `X.Y.Z` pairs with
-`react-native-tvos@X.Y.Z-n`. Run `npx expo install --check` in `apps/tv` after
-any change; it accepts this pairing today.
+`npm run check:runtime` requires a single React Native install (the TV fork),
+Expo SDK 58 and the same React version as mobile. Pair mobile's React Native
+`X.Y.Z` with `react-native-tvos@X.Y.Z-n`. The only exception is mobile 0.88.2
+with TV 0.88.1-0 on Expo 58.1.3. Remove `pendingTVPatch` from
+`scripts/check-runtime.mjs` when upgrading to the matching 0.88.2 fork.
+Run `npx expo install --check` in each app after any change.
 
 **UIScene lifecycle.** Apps linked against the tvOS 27 SDK (Xcode 27) must
 adopt the UIScene lifecycle; UIKit traps at launch otherwise
